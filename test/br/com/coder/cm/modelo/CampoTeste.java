@@ -1,8 +1,8 @@
 package br.com.coder.cm.modelo;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -94,7 +94,7 @@ public class CampoTeste {
 	void testeAlternarMarcacaoDuasChamadas() {
 		campo.alternarMarcacao();
 		campo.alternarMarcacao();
-		assertTrue(campo.isMarcado());
+		assertFalse(campo.isMarcado());
 	}
 	
 	@Test
@@ -105,14 +105,16 @@ public class CampoTeste {
 	@Test
 	void testeAbrirNaoMinadoMarcado() {
 		campo.alternarMarcacao();
-		assertTrue(campo.abrir());
+		assertFalse(campo.abrir());
+		assertTrue(campo.isFechado());
 	}
 	
 	@Test
 	void testeAbrirMinadoMarcado() {
 		campo.alternarMarcacao();
 		campo.minar();
-		assertTrue(campo.abrir());
+		assertFalse(campo.abrir());
+		assertTrue(campo.isFechado());
 	}
 	
 	@Test
@@ -160,25 +162,26 @@ public class CampoTeste {
 	@Test
 	void testeStringMarcado() {
 		Campo campo = new Campo(1,1);
-		campo.isFechado();
-		campo.isMarcado();
+		campo.alternarMarcacao();
 		assertEquals("x", campo.toString());
 	}
 	
 	@Test
 	void testeStringAbertoMinado() {
 		Campo campo = new Campo(1, 1);
-		campo.isAberto();
 		campo.minar();
+		assertThrows(ExplosaoException.class, campo::abrir);
 		assertEquals("*", campo.toString());
 	}
 	
 	@Test
 	void testeStringAbertoMinasNaVizinhanca() {
 		Campo campo = new Campo(1, 1);
-		campo.isAberto();
-		long resultado = campo.minasNaVizinhanca();
-		assertEquals(resultado, campo.toString());
+		Campo vizinho = new Campo(1, 2);
+		vizinho.minar();
+		campo.adicionarVizinho(vizinho);
+		campo.abrir();
+		assertEquals("1", campo.toString());
 	}
 	
 	@Test
@@ -207,8 +210,7 @@ public class CampoTeste {
 	void testeObjetivoAlcancado2() {
 		Campo campo = new Campo(1, 1);
 		campo.minar();
-		campo.isMarcado();
-		campo.isFechado();
+		campo.alternarMarcacao();
 		assertTrue(campo.objetivoAlcancado());
 	}
 	
@@ -216,14 +218,16 @@ public class CampoTeste {
 	void testeReinicio() {
 		Campo campo = new Campo(1, 1);
 		campo.minar();
-		campo.isAberto();
-		campo.isMarcado();
+		assertThrows(ExplosaoException.class, campo::abrir);
+		Campo marcado = new Campo(1, 2);
+		marcado.alternarMarcacao();
 		
 		campo.reiniciar();
+		marcado.reiniciar();
 		
 		assertFalse(campo.isAberto());
 		assertFalse(campo.isMinado());
-		assertFalse(campo.isMarcado());
+		assertFalse(marcado.isMarcado());
 	}
 	
 }
